@@ -1,18 +1,18 @@
 export const meta = {
   name: 'token-max',
   description:
-    'Work, adversarial verify by N skeptics with quorum, bounded fix and re-verify, completeness critics, and tree-merged synthesis',
+    'Wide parallel work in fast mode by default: one worker per item, one skeptic check, one fix round, one critic pass and tree-merged synthesis. Args raise it to thorough mode.',
   whenToUse:
-    'Substantial audits, reviews, research, or multi-item work where quality matters most. Pass items for a known list, or omit items for loop-until-dry discovery.',
+    'Any big multi-part task: many files, items, findings or research angles. Pass items for a known list, or omit items for discovery. For thorough mode pass skeptics 3, fixRounds 2, criticRounds 2, rounds 2.',
   phases: [
     {
       title: 'Discover',
-      detail: 'finder agents on haiku propose items and dedup until consecutive empty rounds',
+      detail: 'finder agents on haiku propose items and dedup until a healthy empty round (rounds sets how many)',
     },
     { title: 'Work', detail: 'one worker per item runs with a long stall window' },
-    { title: 'Verify', detail: 'N skeptics with distinct lenses try to refute each result at xhigh' },
-    { title: 'Fix', detail: 'repair refuted or flagged results and re-verify up to fixRounds times' },
-    { title: 'Critic', detail: 'completeness critics per lens turn gaps into new work' },
+    { title: 'Verify', detail: 'skeptics (default 1) try to refute each result at xhigh' },
+    { title: 'Fix', detail: 'repair refuted or flagged results and re-verify up to fixRounds times (default 1)' },
+    { title: 'Critic', detail: 'completeness critics per lens; criticRounds (default 0) turns gaps into new work' },
     { title: 'Merge', detail: 'tree-merge oversized digests in bounded batches' },
     { title: 'Synthesize', detail: 'final structured summary, rulings and open questions' },
   ],
@@ -483,16 +483,18 @@ function akDigestNote(d) {
 }
 // ak:end
 
+// Fast mode is the default: maximum work in minimum time. For thorough mode (security, data
+// loss, a public release, or when the user asks) pass skeptics 3, fixRounds 2, criticRounds 2, rounds 2.
 // args = {
 //   task: string            required. What to do, per item or overall.
 //   items?: any[]           known work list. Omit (undefined) for loop-until-dry discovery.
 //   lenses?: string[]       finder, skeptic and critic angles. Default: correctness, completeness, reproduce.
-//   skeptics?: number       skeptic seats per item (default 3, 1-50).
-//   rounds?: number         consecutive healthy empty discovery rounds before stopping (default 2, 1-20).
+//   skeptics?: number       skeptic seats per item (default 1, 1-50; thorough 3).
+//   rounds?: number         consecutive healthy empty discovery rounds before stopping (default 1, 1-20; thorough 2).
 //   maxRounds?: number      hard cap on discovery rounds (default 10, 1-100).
 //   retries?: number        extra attempts per null agent (default 2, 0-5).
-//   fixRounds?: number      fix + re-verify rounds per item (default 2, 0-5).
-//   criticRounds?: number   critic-driven work rounds (default 2, 0-5).
+//   fixRounds?: number      fix + re-verify rounds per item (default 1, 0-5; thorough 2).
+//   criticRounds?: number   critic-driven work rounds after the first critic pass (default 0, 0-5; thorough 2).
 //   models?: object         optional role -> model alias map (default, opus, sonnet, haiku, inherit).
 //   agentTypes?: object     optional role -> agentType map (for example { verify: 'ak-build-and-test:verifier' }).
 //   stallMs?: number        stall window in ms for work agents (default 1200000).
@@ -502,11 +504,11 @@ const TASK = akText('task', args.task);
 akConfigure(args);
 const LENSES =
   args.lenses !== undefined ? akStrings('lenses', args.lenses, 50) : ['correctness', 'completeness', 'reproduce'];
-const SKEPTICS = akInt('skeptics', args.skeptics, 3, 1, 50);
-const DRY_ROUNDS = akInt('rounds', args.rounds, 2, 1, 20);
+const SKEPTICS = akInt('skeptics', args.skeptics, 1, 1, 50);
+const DRY_ROUNDS = akInt('rounds', args.rounds, 1, 1, 20);
 const MAX_ROUNDS = akInt('maxRounds', args.maxRounds, 10, 1, 100);
-const FIX_ROUNDS = akInt('fixRounds', args.fixRounds, 2, 0, 5);
-const CRITIC_ROUNDS = akInt('criticRounds', args.criticRounds, 2, 0, 5);
+const FIX_ROUNDS = akInt('fixRounds', args.fixRounds, 1, 0, 5);
+const CRITIC_ROUNDS = akInt('criticRounds', args.criticRounds, 0, 0, 5);
 const MAX_FAILED_ROUNDS = 2;
 
 akState.reserve = LENSES.length * (CRITIC_ROUNDS + 1) + 8;

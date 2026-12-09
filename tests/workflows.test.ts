@@ -72,8 +72,20 @@ test('token-max: discovery mode uses haiku finders and stops after dry rounds', 
   const { result, calls } = await runWorkflow('token-max', { task: 'find things' });
   checkCalls(calls);
   assert.equal(result.mode, 'discover');
-  assert.equal(result.stopReason, '2 dry rounds');
+  assert.equal(result.stopReason, '1 dry rounds');
   assert.ok(calls.filter(c => c.opts.phase === 'Discover').every(c => c.opts.model === 'haiku'));
+});
+
+test('token-max: fast mode is the default, thorough mode is opt-in', async () => {
+  const fast = await runWorkflow('token-max', { task: 't', items: ['a'] });
+  assert.equal(fast.calls.filter(c => c.opts.phase === 'Verify').length, 1, 'one skeptic by default');
+  assert.equal(fast.calls.filter(c => c.opts.phase === 'Critic').length, 3, 'one critic pass, one per lens');
+  const thorough = { skeptics: 3, fixRounds: 2, criticRounds: 2, rounds: 2 };
+  const items = await runWorkflow('token-max', { task: 't', items: ['a'], ...thorough });
+  assert.equal(items.calls.filter(c => c.opts.phase === 'Verify').length, 3, 'three skeptics in thorough mode');
+  assert.equal(items.result.results[0].seats, 3);
+  const discover = await runWorkflow('token-max', { task: 'find things', ...thorough });
+  assert.equal(discover.result.stopReason, '2 dry rounds');
 });
 
 test('token-max: refuted items are dropped by skeptic majority and logged', async () => {
@@ -97,7 +109,8 @@ const voteFor = (votes: Vote[], label: unknown, extra: Record<string, unknown> =
 };
 
 test('token-max: a split vote with a null skeptic is unverified, not refuted', async () => {
-  const { result, logs } = await runWorkflow('token-max', { task: 't', items: ['x'], fixRounds: 0, retries: 0 }, o =>
+  const args = { task: 't', items: ['x'], skeptics: 3, fixRounds: 0, retries: 0 };
+  const { result, logs } = await runWorkflow('token-max', args, o =>
     o.phase === 'Verify' ? voteFor(['hold', 'refute', null], o.label) : undefined,
   );
   assert.equal(result.results[0].status, 'unverified');
@@ -107,7 +120,8 @@ test('token-max: a split vote with a null skeptic is unverified, not refuted', a
 });
 
 test('token-max: a refute majority still refutes when one skeptic is null', async () => {
-  const { result, logs } = await runWorkflow('token-max', { task: 't', items: ['x'], fixRounds: 0, retries: 0 }, o =>
+  const args = { task: 't', items: ['x'], skeptics: 3, fixRounds: 0, retries: 0 };
+  const { result, logs } = await runWorkflow('token-max', args, o =>
     o.phase === 'Verify' ? voteFor(['refute', 'refute', null], o.label) : undefined,
   );
   assert.equal(result.results[0].status, 'refuted');

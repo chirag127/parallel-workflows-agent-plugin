@@ -10,7 +10,7 @@ const readJson = (p: string) => JSON.parse(fs.readFileSync(path.join(root, p), '
 test('plugin.json has the required metadata', () => {
   const m = readJson('.claude-plugin/plugin.json');
   assert.equal(m.name, 'ak-parallel-workflows');
-  assert.equal(m.version, '0.2.0');
+  assert.equal(m.version, '0.3.0');
   assert.equal(m.license, 'MIT');
   assert.equal(m.author.name, 'chirag127');
   assert.equal(m.repository, 'https://github.com/chirag127/parallel-workflows-agent-plugin');
@@ -22,7 +22,7 @@ test('plugin.json has the required metadata', () => {
 const skills = fs.readdirSync(path.join(root, 'skills'));
 
 test('every skill has name and a one-line description under 200 characters', () => {
-  assert.deepEqual(skills.sort(), ['fan-out-parallel-agents', 'find-stuck-workflows']);
+  assert.deepEqual(skills.sort(), ['fan-out-parallel-agents', 'find-stuck-workflows', 'run-big-task-fast']);
   for (const s of skills) {
     const fm = frontmatter(path.join(root, 'skills', s, 'SKILL.md'));
     assert.equal(fm.name, s);

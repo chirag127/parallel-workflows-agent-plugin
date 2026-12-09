@@ -24,14 +24,23 @@ All six scripts live in `${CLAUDE_PLUGIN_ROOT}/workflows/` and inline shared ret
 
 | Command | Purpose |
 | --- | --- |
-| `/ak-parallel-workflows:token-max` | Work, adversarial skeptic quorum, bounded fix/re-verify, completeness critics, tree-merged synthesis. |
+| `/ak-parallel-workflows:token-max` | Wide parallel work in fast mode by default (one skeptic, one fix round, one critic pass), tree-merged synthesis. Args raise it to thorough mode. |
 | `/ak-parallel-workflows:review-diff` | Per-file diff reviewers, skeptic verification, ranked P0-P3 report. |
 | `/ak-parallel-workflows:audit-repo` | Loop-until-dry multi-angle repo audit with skeptic verification. |
 | `/ak-parallel-workflows:fix-until-green` | Run a check command, fix per file in parallel, repeat until green or stalled. |
 | `/ak-parallel-workflows:research-fanout` | Plan angles, investigate in parallel, cross-check claims against primary sources. |
 | `/ak-parallel-workflows:cleanse` | Sweep dead code, unused exports, stale markers, and duplication (dry-run by default). |
 
-## 3. Core rules for every fan-out
+To start token-max from the Workflow tool, use the namespaced name: `Workflow({name: 'ak-parallel-workflows:token-max', args: {task, items}})`. The `run-big-task-fast` skill covers this.
+
+## 3. Speed first by default
+
+- The goal is maximum work in minimum time.
+- Fan out wide, then run one light check per result, such as one skeptic.
+- Run the `verifier` agent only for big or risky changes.
+- Use the thorough patterns (skeptic quorum, judge panel, several fix and critic rounds) only when the user asks, or for security, data loss or a public release. See the thorough mode section in `${CLAUDE_SKILL_DIR}/references/quality-patterns.md`.
+
+## 4. Core rules for every fan-out
 
 - **Pipeline over barrier**: default to `pipeline()`. Use `parallel()` as a barrier only when the next stage needs all prior results together (for example exact-key dedup).
 - **Tree-merge large outputs**: dedupe exact keys in code first. Never pass 100,000+ characters to one merge agent. Merge in batches of about 60,000 characters, then about 15,000 at later levels, stopping after 4 levels.

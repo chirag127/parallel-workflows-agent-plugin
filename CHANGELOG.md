@@ -2,6 +2,12 @@
 
 All notable changes to `ak-parallel-workflows` are documented in this file.
 
+## 0.3.0 - 2026-12-09
+
+- `token-max` now runs in fast mode by default: `skeptics` 1, `fixRounds` 1, `criticRounds` 0 and `rounds` 1. Pass `skeptics: 3, fixRounds: 2, criticRounds: 2, rounds: 2` for thorough mode.
+- Added the `run-big-task-fast` skill. Claude picks it by itself for big multi-part tasks and starts `ak-parallel-workflows:token-max` with the Workflow tool.
+- `fan-out-parallel-agents` and `references/quality-patterns.md` put speed first: one light check, and the verifier only for big or risky changes. The thorough patterns are now an opt-in section.
+
 ## 0.2.0 - 2026-12-09
 
 - Renamed from `ak-workflows` (`workflows-agent-plugin`) to `ak-parallel-workflows` (`parallel-workflows-agent-plugin`).
