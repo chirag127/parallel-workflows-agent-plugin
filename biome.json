@@ -1,0 +1,39 @@
+{
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "arrowParentheses": "asNeeded"
+    }
+  },
+  "files": {
+    "includes": [
+      "scripts/**",
+      "skills/**",
+      "tests/**",
+      "src/**",
+      "*.json",
+      ".claude-plugin/**",
+      "monitors/**",
+      "!**/*.md",
+      "!package-lock.json",
+      "!node_modules"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": ["src/workflow-fragments/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    }
+  ]
+}

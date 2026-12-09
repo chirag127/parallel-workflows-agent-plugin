@@ -1,0 +1,16 @@
+{
+  "name": "ak-parallel-workflows",
+  "version": "0.2.0",
+  "description": "Fan-out workflow scripts (token-max, review-diff, audit-repo, fix-until-green, research-fanout, cleanse), workflow-choosing skill, and workflow health monitor.",
+  "author": {
+    "name": "chirag127",
+    "url": "https://github.com/chirag127"
+  },
+  "homepage": "https://github.com/chirag127/parallel-workflows-agent-plugin",
+  "repository": "https://github.com/chirag127/parallel-workflows-agent-plugin",
+  "license": "MIT",
+  "keywords": ["workflows", "fan-out", "token-max", "subagents", "orchestration", "health-monitor"],
+  "engines": {
+    "claude-code": ">=2.1.331"
+  }
+}

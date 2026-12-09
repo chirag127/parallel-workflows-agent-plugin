@@ -1,0 +1,24 @@
+{
+  "name": "parallel-workflows-agent-plugin",
+  "version": "0.2.0",
+  "description": "ak-parallel-workflows: fan-out workflow scripts, inlined tree-merge, dedupe and null-retry fragments, and workflow health checks for Claude Code.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "inline": "node scripts/inline-fragments.ts",
+    "check:inline": "node scripts/inline-fragments.ts --check",
+    "build": "node scripts/inline-fragments.ts --check && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "test": "node --test --test-timeout=60000 tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
